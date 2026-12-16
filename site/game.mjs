@@ -1,3 +1,4 @@
+import { prepareShare } from "./sharing.mjs";
 import { setupSound, prime, play } from "./audio.mjs";
 import {
   guardMs,
@@ -8,7 +9,6 @@ import {
   multiplier,
   rank,
   nextRank,
-  base,
   fast,
 } from "./core.mjs";
 const el = (id) => document.getElementById(id);
@@ -149,18 +149,7 @@ function finish(answer) {
     (nextRank(n)
       ? "次の称号まであと" + (nextRank(n) - n) + "問"
       : "最高称号獲得！");
-  const params = new URLSearchParams({
-    text:
-      "その承認、大丈夫？ " +
-      n +
-      "問正解！ " +
-      total +
-      " pt 【" +
-      rank(n) +
-      "】 #DontJustApprove",
-    url: base + "share/" + Math.min(50, n) + ".html",
-  });
-  el("share").href = "https://twitter.com/intent/tweet?" + params;
+  prepareShare(n, total);
 }
 function act(key) {
   if (document.hidden || performance.now() < unlock) return;
@@ -187,7 +176,8 @@ document.addEventListener("keydown", (e) => {
   if (e.repeat && ["Enter", " "].includes(e.key)) e.preventDefault();
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
   if (e.key === "Enter") {
-    if (e.target.closest("summary,a,#sound,#choices button")) return;
+    if (e.target.closest("summary,a,#imageShare,#sound,#choices button"))
+      return;
     e.preventDefault();
   }
   act(e.key === "1" ? "y" : e.key === "2" ? "n" : e.key.toLowerCase());

@@ -48,3 +48,14 @@ export function deck() {
       return batches.flatMap(shuffle);
   }
 }
+
+export const sharePath = (n) => "s/v4/" + Math.min(n, 50) + "/";
+export function post(n, total) {
+  const text = `その承認、大丈夫？ ${n}問正解！ ${total} pt 【${rank(n)}】 #DontJustApprove`;
+  const url = base + sharePath(n);
+  return {
+    text,
+    url,
+    intent: "https://x.com/intent/post?" + new URLSearchParams({ text, url }),
+  };
+}

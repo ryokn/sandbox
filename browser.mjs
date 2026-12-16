@@ -35,10 +35,51 @@ await Promise.all(
         ),
       );
       await p.screenshot({
-        path: "/tmp/ryo69-v5-" + width + "-" + label + ".png",
+        path: "/tmp/ryo69-v6-" + width + "-" + label + ".png",
         fullPage: true,
       });
     };
+    await p.addInitScript((width) => {
+      const native = width !== 375;
+      const original = CanvasRenderingContext2D.prototype.fillText;
+      window.lines = [];
+      CanvasRenderingContext2D.prototype.fillText = function (...args) {
+        window.lines.push(args[0]);
+        return original.apply(this, args);
+      };
+      Object.defineProperties(navigator, {
+        canShare: {
+          value: native
+            ? ({ files }) => files[0].type === "image/png"
+            : undefined,
+        },
+        share: {
+          value: async (data) => {
+            window.sent = data;
+            if (width === 320) throw new DOMException("cancel", "AbortError");
+          },
+        },
+        clipboard: {
+          value: {
+            write: async (items) => {
+              if (width === 375)
+                throw new DOMException("denied", "NotAllowedError");
+              window.copied = await items[0].getType("image/png");
+            },
+          },
+        },
+      });
+      window.open = () => ({
+        close() {
+          window.closedPopup = true;
+        },
+        location: {
+          replace(url) {
+            window.opened = url;
+          },
+        },
+      });
+    }, width);
     await p.goto(base);
     await shot("intro");
     await p.keyboard.press("Enter");
@@ -95,11 +136,61 @@ await Promise.all(
     await p.keyboard.press((await safe()) ? "n" : "y");
     await p.keyboard.press("Enter");
     assert.equal(await p.textContent("#status"), "× 不正解");
+    await p.waitForSelector("#imageShare");
+    const touch = await p.evaluate(
+      () => matchMedia("(hover: none) and (pointer: coarse)").matches,
+    );
+    assert.equal(touch, width < 500);
+    assert.equal(
+      await p.textContent("#imageShare"),
+      touch && width !== 375
+        ? "❯ 画像付きで共有"
+        : "❯ 画像をコピーして X を開く",
+    );
     await shot("result");
     assert.equal(
       new URL(await p.getAttribute("#share", "href")).searchParams.get("url"),
-      base + "share/6.html",
+      base + "s/v4/6/",
     );
+    const score = await p.textContent("#score");
+    const intent = await p.getAttribute("#share", "href");
+    assert(new URL(intent).searchParams.get("text").includes(score));
+    await p.click("#imageShare");
+    await p.waitForFunction(
+      () => !document.querySelector("#imageShare").disabled,
+    );
+    assert(await p.isVisible("#save"));
+    const message = await p.textContent("#message");
+    if (width === 375) {
+      assert.match(message, /保存/);
+      assert(await p.evaluate(() => window.closedPopup && !window.opened));
+    } else {
+      const result = await p.evaluate(async () => {
+        const blob = window.sent?.files[0] || window.copied;
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        return {
+          lines: window.lines,
+          type: blob.type,
+          bytes: Array.from(bytes),
+          opened: window.opened,
+          text: window.sent?.text,
+        };
+      });
+      assert.equal(result.type, "image/png");
+      const png = Buffer.from(result.bytes);
+      assert.equal(png.toString("ascii", 1, 4), "PNG");
+      assert(result.lines.some((line) => line.includes(score)));
+      if (width === 1280) {
+        assert.equal(result.text, undefined);
+        assert.equal(result.opened, intent);
+        assert.match(message, /貼り付け/);
+      } else {
+        assert.equal(result.opened, undefined);
+        assert(result.text.includes(score));
+        assert.equal(message, "");
+        if (width === 390) writeFileSync("/tmp/ryo69-v6-score.png", png);
+      }
+    }
     await p.focus("summary");
     await p.keyboard.press("Enter");
     await p.waitForSelector("#list article");

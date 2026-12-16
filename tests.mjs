@@ -111,33 +111,80 @@ test("単一の文字列・長さによる推測は最大65%", () => {
       check(field + " " + size, (q) => field(q).length <= size);
   }
 });
-test("全ページの OGP", () => {
+import { post } from "./site/core.mjs";
+function checkPng(file) {
+  const png = readFileSync("site/" + file);
+  assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+  assert(png.length < 5_000_000);
+}
+test("トップと新旧の全共有ページの静的カード", () => {
   for (let i = -1; i <= 50; i++) {
-    const file = i < 0 ? "index.html" : "share/" + i + ".html";
-    const img = i < 0 ? "top.png" : "share/" + i + ".png";
-    const html = readFileSync("site/" + file, "utf8").replace(/\s+/g, " ");
-    for (const [key, value] of Object.entries({
-      "og:url": base + (i < 0 ? "" : file),
-      "og:image": base + img,
-      "og:type": "website",
-      "twitter:card": "summary_large_image",
-    }))
-      assert(html.includes('"' + key + '" content="' + value + '"'));
-    assert.match(html, /property="og:title" content="[^"]+"/);
-    if (i >= 0)
-      assert(
-        html.includes(
-          i + "問" + (i === 50 ? "以上" : "") + "正解 ｜ " + rank(i),
-        ),
+    const dir = i < 0 ? "" : "s/v4/" + i + "/";
+    const img = dir + (i < 0 ? "terminal-v4.png" : "score-" + i + ".png");
+    checkPng(img);
+    if (i >= 0) checkPng("share/" + i + ".png");
+    const title =
+      i < 0
+        ? "その承認、大丈夫？ ｜ コマンド承認ゲーム"
+        : i + "問" + (i === 50 ? "以上" : "") + "正解 ｜ " + rank(i);
+    for (const path of i < 0 ? [""] : [dir, "share/" + i + ".html"]) {
+      const html = readFileSync(
+        "site/" + path + (path.endsWith(".html") ? "" : "index.html"),
+        "utf8",
       );
-    assert.doesNotMatch(html, /http-equiv="refresh"/i);
-    const png = readFileSync("site/" + img);
-    assert.equal(png.toString("ascii", 1, 4), "PNG");
-    assert.equal(png.readUInt32BE(16), 1200);
-    assert.equal(png.readUInt32BE(20), 630);
+      const head = html
+        .match(/<head>([\s\S]*?)<\/head>\s*<body>/)[1]
+        .split("<link")[0];
+      const tags = Object.fromEntries(
+        [
+          ...head.matchAll(
+            /<meta (?:property|name)="([^"]+)" content="([^"]+)">/g,
+          ),
+        ].map((m) => m.slice(1)),
+      );
+      assert(tags["og:description"]);
+      for (const [key, value] of Object.entries({
+        "og:title": title,
+        "og:description": tags["og:description"],
+        "og:url": base + path,
+        "og:type": "website",
+        "og:site_name": "Don't Just Approve",
+        "og:image": base + img,
+        "og:image:secure_url": base + img,
+        "og:image:type": "image/png",
+        "og:image:width": "1200",
+        "og:image:height": "630",
+        "og:image:alt": title,
+        "twitter:card": "summary_large_image",
+        "twitter:title": title,
+        "twitter:description": tags["og:description"],
+        "twitter:image": base + img,
+        "twitter:image:alt": title,
+      })) {
+        assert.equal(tags[key], value, path + " " + key);
+        assert(
+          head.includes(
+            (key.startsWith("og:") ? "property" : "name") + '="' + key + '"',
+          ),
+        );
+      }
+      assert.doesNotMatch(html, /http-equiv="refresh"|twitter:site/i);
+    }
   }
 });
-
+test("投稿先と共有URLの対応", () => {
+  for (let i = 0; i <= 100; i++) {
+    const intent = new URL(post(i, 12345).intent);
+    assert.equal(intent.origin + intent.pathname, "https://x.com/intent/post");
+    assert.equal(
+      intent.searchParams.get("url"),
+      base + "s/v4/" + Math.min(50, i) + "/",
+    );
+    assert(intent.searchParams.get("text").includes(i + "問正解！ 12345 pt"));
+  }
+});
 import { guardMs, remaining } from "./site/core.mjs";
 test("入力保護中は制限時間を消費しない", () => {
   assert.equal(guardMs, 150);
