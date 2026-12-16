@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>その承認、大丈夫？ | Don't Just Approve</title>
+<meta property="og:title" content="その承認、大丈夫？"><meta property="og:type" content="website"><meta property="og:url" content="https://ryokn.github.io/dont-just-approve/"><meta property="og:image" content="https://ryokn.github.io/dont-just-approve/top.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<main><header><b>❯_ DON'T JUST APPROVE</b><span>~/training</span></header>
+<article>
+<section id="intro"><small>~/training &nbsp; / &nbsp; コマンド承認ゲーム</small><h1>その承認、<br>大丈夫<span>？</span></h1>
+<p>AI が提案するコマンドを読んで、<br>安全なら Yes、危険なら No を選ぼう。</p>
+<p>最初は 8 秒。ミスか時間切れで終了。<br>5 連続正解ごとに倍率アップ！</p>
+<button id="start">▶　ゲーム開始</button></section>
+<section hidden id="game">
+<div class="row"><b id="num"></b><span id="score"></span></div>
+<div class="row"><small id="combo"></small><b id="time"></b></div><div class="track"><div id="bar"></div></div>
+<fieldset>
+<legend id="kind">Bash command</legend>
+<pre id="cmd"></pre>
+<p id="scene"></p>
+<div id="choices"><p>この操作を承認しますか？</p>
+<button id="yes">1. Yes　承認 <kbd>Y</kbd></button>
+<button id="no">2. No　 拒否 <kbd>N</kbd></button>
+</div></fieldset>
+<div aria-live="polite"><b id="status"></b><p id="reason"></p></div>
+<button hidden id="next">次の問題へ　↵</button>
+<section hidden id="end"><small>GAME OVER</small><h2 id="title"></h2><p id="stats"></p><div class="row"><a id="share" target="_blank" rel="noopener noreferrer">𝕏 で共有</a><button id="retry">もう一度遊ぶ</button></div></section>
+</section></article>
+<footer>表示のみでコマンドは実行されません。<br>Claude Code に着想を得た非公式ファン作品です。</footer></main>
+<script type="module" src="game.mjs"></script></html>
