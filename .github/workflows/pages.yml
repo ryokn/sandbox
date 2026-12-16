@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -13,13 +14,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests.mjs
-      - if: github.event_name == 'push'
+      - name: dont-just-approve のテスト
+        working-directory: dont-just-approve
+        run: node --test tests.mjs
+      - name: 公開用ディレクトリを組み立てる
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p _site/dont-just-approve
+          cp index.html _site/
+          cp -r dont-just-approve/site/. _site/dont-just-approve/
+          touch _site/.nojekyll
+      - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: _site
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
     permissions:

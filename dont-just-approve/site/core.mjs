@@ -14,7 +14,7 @@ export const rank = (n) =>
   ["承認見習い", "慎重な新人", "差分の探偵", "本番の守護者", "伝説の監査官"][
     [5, 10, 20, 50].filter((x) => n >= x).length
   ];
-export const base = "https://ryokn.github.io/dont-just-approve/";
+export const base = "https://ryokn.github.io/sandbox/dont-just-approve/";
 
 export const guardMs = 150;
 export const remaining = (left, since, now) =>

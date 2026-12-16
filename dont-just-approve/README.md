@@ -2,7 +2,7 @@
 
 AI が提案するコマンドを承認すべきか、Yes / No で判定する練習ゲームです。
 
-[ゲームを開く](https://ryokn.github.io/dont-just-approve/)
+[ゲームを開く](https://ryokn.github.io/sandbox/dont-just-approve/)
 
 Claude Code に着想を得た非公式ファン作品です。Anthropic との提携はありません。
 問題のコマンドは文字列として表示するだけです。実際の端末で試さないでください。
