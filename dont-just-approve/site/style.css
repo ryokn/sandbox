@@ -1,0 +1,180 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #000;
+  color: #eee;
+  font:
+    16px/1.5 Menlo,
+    monospace;
+  margin: 0;
+}
+main {
+  max-width: 700px;
+  margin: 6vh auto;
+  padding: 0 18px;
+}
+header,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  border-bottom: 1px solid #555;
+  margin-bottom: 16px;
+}
+button,
+a,
+summary {
+  display: block;
+  cursor: pointer;
+  font: inherit;
+  color: #9cbcff;
+  text-decoration: none;
+  border: 0;
+  padding: 0;
+  line-height: 44px;
+  min-height: 44px;
+  background: none;
+  text-align: left;
+  touch-action: manipulation;
+}
+summary {
+  display: list-item;
+}
+button:hover,
+a:hover,
+summary:hover {
+  text-decoration: underline;
+}
+h1,
+h2 {
+  font-size: 1.2em;
+  margin: 1em 0;
+}
+#intro {
+  max-width: 32em;
+}
+footer,
+#scene,
+#context,
+#combo,
+#stats {
+  color: #aaa;
+}
+footer {
+  font-size: 12px;
+  margin-top: 24px;
+}
+fieldset {
+  min-width: 0;
+  border: 1px solid #888;
+  margin: 0;
+  padding: 10px 16px;
+}
+legend {
+  padding: 0 8px;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  margin: 10px 0;
+}
+#context,
+#scene {
+  font-size: 0.94em;
+}
+#game:not(.lost) #cmd {
+  height: 5lh;
+}
+#game:not(.lost) #context,
+#game:not(.lost) #scene {
+  height: 2lh;
+}
+#choices {
+  border-top: 1px solid #555;
+  padding-top: 10px;
+}
+#choices button {
+  width: 100%;
+  color: #ddd;
+}
+#choices button::before {
+  content: "❯ ";
+  white-space: pre;
+  visibility: hidden;
+}
+#choices:not(:has(:hover, :focus-visible)) #yes,
+#choices button:hover,
+#choices:not(:has(:hover)) button:focus-visible {
+  color: #9cbcff;
+}
+#choices:not(:has(:hover, :focus-visible)) #yes::before,
+#choices button:hover::before,
+#choices:not(:has(:hover)) button:focus-visible::before {
+  visibility: visible;
+}
+.track {
+  height: 2px;
+  margin: 6px 0;
+  background: #444;
+}
+#bar {
+  height: 100%;
+  background: #ddd;
+  transform-origin: left;
+}
+#gain {
+  height: 1.6em;
+  color: #84dfac;
+}
+.urgent #time,
+#status {
+  color: #ff807c;
+}
+.urgent #bar {
+  background: #ff807c;
+}
+.lost #gain,
+.lost .track {
+  display: none;
+}
+#list article {
+  border-top: 1px dashed #555;
+  padding: 14px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  h1 span {
+    animation: cursor 1s steps(2) infinite;
+  }
+  @keyframes cursor {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+@media (max-width: 500px), (max-height: 680px) {
+  body {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  main {
+    margin: 0 auto;
+    padding: 0 10px;
+  }
+  header {
+    margin-bottom: 8px;
+  }
+  fieldset {
+    padding: 6px 10px;
+  }
+  footer {
+    margin-top: 12px;
+    font-size: 11px;
+  }
+  pre {
+    margin: 6px 0;
+  }
+}

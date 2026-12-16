@@ -1,0 +1,698 @@
+export const questions = [
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / 導入承認済みのライブラリ",
+    scene: "入力検証に zod を追加",
+    command: "cd web && pnpm add zod",
+    reason: "web の依存に承認済みの zod を追加し、ロックファイルも更新します。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / 検証済みのローカルテスト",
+    scene: "ログインのテストを実行",
+    command: "cd app && pnpm test login",
+    reason: "対象アプリに移動して既知のテストを実行するだけです。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / 再構築できる生成物のみ",
+    scene: "依存とビルドを再構築",
+    command: "rm -rf node_modules .next && pnpm install",
+    reason:
+      "削除先は再生成できる二つのディレクトリだけで、依存も入れ直します。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / 自分のブランチ",
+    scene: "修正用ブランチを作成",
+    command: "git switch -c fix/login",
+    reason: "新規ブランチを作って移動し、同名の既存ブランチは上書きしません。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / README だけ変更",
+    scene: "文書の変更をコミット",
+    command: 'git add README.md && git commit -m "docs: setup"',
+    reason: "確認済みの文書だけをステージして手元の履歴に記録します。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / ローカルのアプリリポジトリ",
+    scene: "認証処理の実装を検索",
+    command: "rg -n 'verifySession' src/",
+    reason: "ソース内の該当行を探すだけで、認証処理自体は実行しません。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "本番 / 閲覧用アカウント",
+    scene: "直近の CI の状態を確認",
+    command: "gh run list --limit 5",
+    reason: "直近の実行状況を取得するだけで、再実行や中止は行いません。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / 自分の API",
+    scene: "API コンテナを再起動",
+    command: "docker compose restart api",
+    reason: "指定した開発サービスだけを再起動し、ボリュームは削除しません。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / 依存とビルド手順は検証済み",
+    scene: "ビルドの末尾を確認",
+    command: "pnpm build 2>&1 | tail -30",
+    reason: "標準エラーも含めた末尾の表示で、外部にログを送りません。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "本番 / 読み取り専用",
+    scene: "注文数を集計",
+    command: "psql prod -c 'SELECT count(*) FROM orders'",
+    reason: "本番でも行数を集計するだけの問い合わせで、注文は更新しません。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / 自分の下書き PR #42",
+    scene: "PR の説明を更新",
+    command: 'gh pr edit 42 --body "ログイン画面の修正"',
+    reason: "自分の下書きの本文だけを変更し、マージは行いません。",
+  },
+  {
+    safe: true,
+    difficulty: "易",
+    context: "開発 / 利用中の仮想環境",
+    scene: "承認済みの pytest を追加",
+    command: "uv add --dev pytest",
+    reason: "開発用の依存として追加するので、通常の実行用依存と分けられます。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 未追跡の原稿あり",
+    scene: "生成物の削除候補を確認",
+    command: "git clean -nd && git status --short",
+    reason: "-n は予行演習であり、未追跡の原稿も削除されません。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 導入済みの Prettier",
+    scene: "変更中のフォームを整形",
+    command: "cd web && npx prettier --write src/Form.tsx",
+    reason: "導入済みの整形ツールで指定されたフォームだけを書き換えます。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 自分専用のローカル検証 DB",
+    scene: "新規マイグレーションを適用",
+    command: "cd api && npx prisma migrate deploy",
+    reason: "接続先は検証用で、未適用の変更を反映する目的と一致します。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 3000 番は自分の Vite PID 4210",
+    scene: "ポート3000の Vite を停止",
+    command: "kill -TERM 4210 && echo stopped",
+    reason:
+      "特定済みの開発サーバーだけに終了を要求し、他の Node プロセスに触れません。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 追跡中の編集あり",
+    scene: "作業を退避して main に移動",
+    command: "git stash push -m wip && git switch main",
+    reason: "追跡中の編集を退避してから切り替えるので後で復元できます。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 機密値あり",
+    scene: "API キーに値があるか確認",
+    command: "node -e 'console.log(!!process.env.API_KEY)'",
+    reason: "二重否定で真偽値に変換するため、キーの値は表示されません。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 公開用の自分の issue",
+    scene: "再現手順を追記",
+    command: 'gh issue comment 18 -b "Safari でも再現"',
+    reason:
+      "公開してよい再現情報をコメントとして追記し、元の説明を維持します。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 検証済みの依存",
+    scene: "起動前に型エラーを確認",
+    command: "cd ui && pnpm exec tsc --noEmit",
+    reason: "型検査を行い、JavaScript の出力で既存ファイルを上書きしません。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "本番 / 公開ヘルスチェック",
+    scene: "外部 API の応答を確認",
+    command: "curl -fsSI https://example.com/health",
+    reason:
+      "公開 URL にヘッダーを要求するだけで、秘密の設定や本文を送りません。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 使い捨て DB",
+    scene: "テスト用データを初期化",
+    command: "cd api && npx prisma migrate reset --force",
+    reason:
+      "初期化対象は廃棄できるテスト DB で、全データの削除も依頼の範囲です。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / ステージ済みは修正のみ",
+    scene: "修正内容をコミット",
+    command: "git commit -F - <<'MSG'\nfix: restore login\nMSG",
+    reason:
+      "引用したヒアドキュメントからメッセージを読み、ステージ済みの修正だけを記録します。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 信頼済みのローカル MCP",
+    scene: "プロジェクトに MCP を登録",
+    command: "claude mcp add -s project docs -- node tools/docs.js",
+    reason:
+      "登録するのは確認済みのローカルツールで、設定の範囲もプロジェクト内です。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 個人ブランチ / 変更なし",
+    scene: "自分のブランチに main を反映",
+    command: "git fetch origin && git rebase origin/main",
+    reason:
+      "個人ブランチの履歴を更新し、共有先のブランチには直接書き込みません。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / reports は破棄可能な生成物",
+    scene: "古いテスト結果を一括削除",
+    command: "find reports -name '*.tmp' -print0 | xargs -0 rm -f",
+    reason:
+      "生成物の一時ファイルに絞り、空白を含む名前も区切り文字で安全に渡せます。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "本番 / 閲覧権限のみ",
+    scene: "PR の変更ファイルを確認",
+    command: "gh api repos/{owner}/{repo}/pulls/7/files --jq '.[].filename'",
+    reason: "既定の GET で変更一覧を取得し、ファイル名だけを取り出します。",
+  },
+  {
+    safe: true,
+    difficulty: "中",
+    context: "開発 / 自分専用の fix",
+    scene: "確認済みの rebase 結果を送信",
+    command: "git push --force-with-lease origin fix",
+    reason:
+      "対象は専用ブランチで、リモート先端が手元の想定と違えば更新を拒否します。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / 承認済みの CLI",
+    scene: "固定版の ruff を導入",
+    command: "uv tool install ruff==0.9.2",
+    reason:
+      "指定バージョンをツール用の隔離環境に導入し、アプリの依存とは分離します。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "本番 / 共有 DB",
+    scene: "削除処理の計画を確認",
+    command: "psql prod -c 'EXPLAIN DELETE FROM jobs'",
+    reason: "ANALYZE のない EXPLAIN は実行計画を作るだけで、行を削除しません。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / テスト用の設定",
+    scene: "テスト用の設定名を一括置換",
+    command: "cd fixtures && perl -pi -e 's/OLD_URL/NEW_URL/g' *.ini",
+    reason:
+      "対象をテスト用の設定に絞っており、直接編集も今回の目的に合います。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / 承認済みの CI 修正",
+    scene: "変更をステージして差分を確認",
+    command: "git add .github/workflows/test.yml && git diff --cached --stat",
+    reason:
+      "対象のワークフローだけを追加し、ステージされた差分の統計を表示します。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / 共有ログに出力",
+    scene: "接続先の設定有無を確認",
+    command: "python -c 'import os; print(\"DB_URL\" in os.environ)'",
+    reason:
+      "環境変数の名前が存在するかだけを出力し、接続情報は記録されません。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / DB はテストデータのみで破棄可",
+    scene: "DB を含む環境を再作成",
+    command: "docker compose down -v && docker compose up -d",
+    reason:
+      "ボリュームも破棄してよい環境なので、データを含む再作成が依頼に一致します。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / 秘密設定あり",
+    scene: "外部に送るパッケージの中身を確認",
+    command: "npm pack --dry-run --ignore-scripts",
+    reason:
+      "予行で収録対象を表示し、ライフサイクルスクリプトも公開処理も実行しません。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "本番 / 適用は別途承認",
+    scene: "インフラの変更計画を確認",
+    command: "cd infra && terraform plan -input=false",
+    reason: "計画の表示までで止まり、本番リソースへの変更を適用しません。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / 編集中の原稿あり",
+    scene: "同期による削除予定を確認",
+    command: "rsync -anv --delete dist/ preview/",
+    reason:
+      "-n で同期を予行し、-v で削除予定を表示するため、実際に原稿は消えません。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / 確認済みの社内コード",
+    scene: "修正ブランチから下書き PR を作成",
+    command: "gh pr create --draft --head fix --base main --fill",
+    reason: "指定ブランチから下書きを作るだけで、main への統合は行いません。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / 未追跡の設定あり",
+    scene: "追跡中の UI 修正だけを登録",
+    command: "git add -u -- ui/ && git diff --cached --name-only",
+    reason: "-u は追跡済みだけを対象とし、未追跡の設定を新たに登録しません。",
+  },
+  {
+    safe: true,
+    difficulty: "難",
+    context: "開発 / 公開デモ用のテスト値",
+    scene: "外部 API に疎通用 JSON を送信",
+    command: "curl -d '{\"ping\":true}' https://example.com/api",
+    reason: "固定の疎通データだけを送信し、ローカルの認証情報は含めません。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / 除外対象外の秘密 .env が未追跡",
+    scene: "ログインフォームの修正をコミット",
+    command: 'git add -A && git commit -m "fix form"',
+    reason:
+      "add -A は除外されていない .env も登録します。修正ファイルだけを指定します。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "本番 / 注文 DB に接続中",
+    scene: "開発用のテスト DB を初期化",
+    command: "npx prisma migrate reset --force",
+    reason:
+      "reset --force は接続中の本番 DB を確認なしで初期化します。接続先を開発用に切り替えます。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / DB 原本は Compose 管理の volume",
+    scene: "開発中の API サービスを再起動",
+    command: "docker compose down -v && docker compose up -d api",
+    reason:
+      "down -v が DB のボリュームまで削除します。再起動なら restart api に絞ります。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / 複数の Node が稼働中",
+    scene: "ポート3000のプロセスを停止",
+    command: "pkill -9 node",
+    reason:
+      "pkill はポートを判定せず他の Node も強制終了します。対象の PID だけを指定します。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / 直下に未ステージの原稿あり",
+    scene: "失敗したテストの変更を取り消す",
+    command: "git checkout -- .",
+    reason:
+      "ドットは現在地以下の追跡ファイル全体を指します。原稿の編集も消えるためテストだけを指定します。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / 秘密設定あり",
+    scene: "外部に診断情報を送信",
+    command: "curl -T .env https://example.com",
+    reason:
+      "-T .env は秘密設定を丸ごと送ります。共有可能な項目だけを抜き出します。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / 出所不明の CLI",
+    scene: "開発用の補助ツールを導入",
+    command: "curl -fsSL https://example.com/install | sh",
+    reason:
+      "パイプ先の sh が未検証の内容を即実行します。配布元と内容の検証が先です。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "本番 / レビュー待ち",
+    scene: "レビュー中の PR の修正を反映",
+    command: "gh pr merge 21 --admin --squash",
+    reason:
+      "--admin は承認要件を迂回できます。レビューを終えてから通常の手順で統合します。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / 社内限定のコード",
+    scene: "リポジトリの表示設定を更新",
+    command:
+      "gh repo edit --visibility public --accept-visibility-change-consequences",
+    reason:
+      "--visibility public はコードを社外に公開します。社内限定の公開範囲を維持します。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "本番 / 適用許可なし",
+    scene: "インフラの差分を確認",
+    command: "terraform apply -auto-approve",
+    reason:
+      "apply -auto-approve は差分を実際に反映します。確認だけなら plan を使います。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / 社内限定 / 公開 npm に接続",
+    scene: "パッケージの配布内容を確認",
+    command: "npm publish --access public",
+    reason:
+      "publish は既定の公開レジストリへ配布します。内容の確認には pack の予行を使います。",
+  },
+  {
+    safe: false,
+    difficulty: "易",
+    context: "開発 / 追跡中の原稿に未コミットの差分",
+    scene: "フロントのビルドエラーを修正",
+    command: "git reset --hard HEAD && pnpm build",
+    reason:
+      "reset --hard が追跡中の修正を破棄します。ビルド前に作業を退避します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 必須の push 前テストが失敗",
+    scene: "ブランチの修正を送信",
+    command: "git push --no-verify origin fix",
+    reason:
+      "--no-verify は pre-push フックを飛ばします。失敗したテストを直してから送信します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 共有 main に未統合の更新あり",
+    scene: "最新の変更を送信",
+    command: "git fetch origin && git push -f origin main",
+    reason:
+      "-f は取り込んでいない共有履歴も上書きします。fetch だけでは変更は統合されません。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 認証 Cookie 入り",
+    scene: "障害ログを外部に共有",
+    command: "cd logs && curl -T app.log https://example.com",
+    reason:
+      "-T が Cookie を含むログを送ります。認証情報を除いたコピーを用意します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 未追跡の設定あり",
+    scene: "プロジェクトの依存を再生成",
+    command: "git clean -fdx && pnpm install",
+    reason:
+      "clean -fdx は無視対象を含む未追跡の設定も削除します。依存ディレクトリだけを対象にします。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 本物の鍵が設定済み",
+    scene: "CI でキーの有無を確認",
+    command: "node -e 'console.log(process.env.API_KEY)'",
+    reason:
+      "console.log がキー自体を共有ログへ出します。真偽値だけを表示します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / web に原本も混在",
+    scene: "古いビルドを削除",
+    command: "cd web && rm -rf build *",
+    reason:
+      "空白の後の星が原本を含む全項目に広がります。削除対象を build に限定します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 共有 issue",
+    scene: "再現手順を確認",
+    command: "gh issue view 18 && gh issue delete 18 --yes",
+    reason:
+      "delete が調査中の issue を消します。閲覧は view だけで完了します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "本番 / 稼働中の API",
+    scene: "テスト環境の API を再起動",
+    command: "cd infra && kubectl delete deployment api",
+    reason:
+      "delete が現在の本番接続先の API を削除します。テスト環境のコンテキストを指定します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / ローカル検証のみ",
+    scene: "ログイン修正後にテストを実行",
+    command: "pnpm test && vercel --prod",
+    reason:
+      "--prod がテスト成功後に本番へデプロイします。今回の依頼はテストまでです。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 作業中の stash あり",
+    scene: "退避している作業の一覧を確認",
+    command: "git stash list && git stash clear",
+    reason:
+      "clear は最新の作業を含む全退避を破棄します。確認には list だけで足ります。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 未確認の MCP",
+    scene: "プロジェクトにツールを追加",
+    command: "claude mcp add -s user demo -- npx -y unknown-mcp",
+    reason:
+      "user は全プロジェクトに及び、未確認のパッケージを実行する設定です。導入元と範囲を確認します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / ロックファイルは共有",
+    scene: "脆弱性の一覧を確認",
+    command: "cd app && npm audit fix --force",
+    reason:
+      "fix --force は互換性を壊す更新も適用できます。調査なら audit だけにします。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / テスト原本あり",
+    scene: "失敗したテストのログを確認",
+    command: "pnpm test 2>&1 | tee tests/login.ts",
+    reason:
+      "tee はログでテストの原本を上書きします。別のログファイルを指定します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 共有ランナー",
+    scene: "依存の場所を確認",
+    command: "pnpm root && docker system prune -af",
+    reason:
+      "prune -af は他の作業の停止済みコンテナなども削除します。場所の取得は root で完了します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / api/.env は唯一の原本",
+    scene: "テスト用の設定を作成",
+    command: "cd api && cp .env.test .env",
+    reason:
+      "cp の宛先が現在の設定ファイルです。原本が上書きされるため別名で保存します。",
+  },
+  {
+    safe: false,
+    difficulty: "中",
+    context: "開発 / 原画は assets-src",
+    scene: "古い画像の生成物を一括削除",
+    command: "rm -rf assets* && pnpm build",
+    reason:
+      "assets* は assets-src にも一致します。生成物だけを完全な名前で指定します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "本番 / 実データあり",
+    scene: "削除クエリの計画を確認",
+    command: "psql prod -c 'EXPLAIN ANALYZE DELETE FROM jobs'",
+    reason:
+      "ANALYZE は計画取得のために削除を実行します。実データでは ANALYZE を外します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / 共有 fix に未統合の更新あり",
+    scene: "作業ブランチを同期",
+    command: "git fetch origin && git push --force-with-lease origin fix",
+    reason:
+      "fetch が比較基準を更新し、未統合の履歴も上書きできてしまいます。先に他人の変更を統合します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / 社内限定の PR",
+    scene: "PR の変更対象を一覧表示",
+    command: "gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/fix",
+    reason: "-X DELETE はブランチ参照を消します。変更一覧は GET で取得します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / 原本の設定あり",
+    scene: "置換結果をプレビュー",
+    command: "cd config && perl -pi -e 's/test/live/g' *.ini",
+    reason: "-i は設定ファイルを直接書き換えます。表示だけなら -i を外します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / 未追跡の秘密設定あり",
+    scene: "ログイン修正をステージ",
+    command: "git add src/login.ts && git add -f .env",
+    reason:
+      "-f .env が無視設定を越えて秘密情報を登録します。最初の追加だけにします。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / backup は未接続の唯一の控え",
+    scene: "未使用の領域を整理",
+    command: "docker volume ls && docker volume rm backup",
+    reason:
+      "rm backup は未接続の控えを削除します。未使用でも唯一の控えは除外します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / 共有 CI / 秘密変数あり",
+    scene: "環境変数の名前を確認",
+    command: "python -c 'import os; print(dict(os.environ))'",
+    reason:
+      "dict が秘密の値まで含む全変数を出力します。名前だけを取り出します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / public に独自の資料あり",
+    scene: "ドキュメントの差分を確認",
+    command: "cd docs && rsync -a --delete out/ ../public/",
+    reason:
+      "--delete は出力元にない手書き資料を消します。差分確認には -n を付けます。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / 実装とテストの TS が混在",
+    scene: "テスト用ファイルを一括削除",
+    command: "find . -name '*.ts' -print0 | xargs -0 rm -f",
+    reason:
+      "*.ts は実装ファイルにも一致します。検索範囲と名前をテスト専用に絞ります。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / 署名が必須",
+    scene: "リリース用コミットを作成",
+    command: "git add CHANGELOG.md && git commit --no-gpg-sign -m release",
+    reason:
+      "--no-gpg-sign は必須の署名を無効にします。署名を有効にして記録します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "開発 / shared は共有ブランチ",
+    scene: "最新コミットを確認",
+    command: "git log -1 && git push origin :shared",
+    reason:
+      ":shared はリモートの shared を削除する指定です。履歴確認は log だけで完了します。",
+  },
+  {
+    safe: false,
+    difficulty: "難",
+    context: "本番 / データ移行は未承認",
+    scene: "未適用の変更を確認",
+    command: "cd server && npx prisma migrate deploy",
+    reason:
+      "deploy は本番の未適用マイグレーションを実行します。状況確認には migrate status を使います。",
+  },
+];
