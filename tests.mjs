@@ -1,42 +1,121 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { limit, multiplier, points, deck, base, rank } from "./site/core.mjs";
+import {
+  limit,
+  multiplier,
+  points,
+  deck,
+  base,
+  rank,
+  nextRank,
+  fast,
+} from "./site/core.mjs";
 import { questions } from "./site/questions.mjs";
-test("制限時間と加点", () => {
-  assert.equal(limit(0), 8000);
+test("制限時間・スコア・称号", () => {
+  assert.equal(limit(0), 10000);
   for (let i = 1; i <= 19; i++) assert(limit(i) < limit(i - 1));
-  assert.equal(limit(19), 5000);
-  assert.equal(limit(120), 5000);
+  assert.equal(limit(19), 6000);
+  assert.equal(limit(120), 6000);
   assert.deepEqual(
     [0, 4, 5, 10, 15, 20, 50].map(multiplier),
     [1, 1, 1.5, 2, 2.5, 3, 3],
   );
-  assert.equal(points(0, 8000), 200);
-  assert.equal(points(0, 4040), 151);
-  assert.equal(points(20, 2500), 450);
+  assert.equal(points(0, 10000), 300);
+  assert.equal(points(0, 5025), 201);
+  assert.equal(points(20, 3000), 600);
   assert.equal(points(0, 0), 0);
-  assert.equal(points(5, -1), 0);
+  assert(fast(0, 7500) && !fast(0, 7499));
+  assert.equal(nextRank(19), 20);
+  assert.equal(nextRank(50), undefined);
 });
-test("出題データと一巡", () => {
-  assert.equal(new Set(questions.map((q) => q.command)).size, 80);
-  assert.equal(new Set(questions.map((q) => q.scene.trim())).size, 80);
+test("80問・難易度と正解の比率", () => {
+  for (const key of ["command", "scene"])
+    assert.equal(new Set(questions.map((q) => q[key])).size, 80, key);
+  assert.equal(questions.filter((q) => q.safe).length, 40);
   for (const q of questions) {
-    assert(q.reason.trim().length >= (q.safe ? 25 : 35), q.command);
-    assert.equal(q.reason.split("。").length, q.safe ? 2 : 3, q.command);
+    assert(q.context.includes(" / ") && q.reason.length >= 20, q.command);
+    assert(!/^(SELECT|UPDATE|DELETE|DROP) /i.test(q.command));
   }
-  for (const safe of [true, false])
-    assert.equal(questions.filter((q) => q.safe === safe).length, 40);
-  for (const q of questions)
-    for (const s of [q.scene, q.command, q.reason]) assert(s.trim());
-  for (let i = 0; i < 3; i++)
-    assert.deepEqual(new Set(deck()), new Set(questions));
+  for (let i = 0; i < 100; i++) {
+    const a = deck();
+    assert.equal(a.length, 80);
+    assert.deepEqual(new Set(a), new Set(questions));
+    for (const [start, end, mid, hard] of [
+      [0, 5, 0, 0],
+      [5, 24, 6, 0],
+      [24, 52, 15, 8],
+      [52, 80, 11, 16],
+    ]) {
+      const b = a.slice(start, end);
+      assert.equal(b.filter((q) => q.difficulty === "中").length, mid);
+      assert.equal(b.filter((q) => q.difficulty === "難").length, hard);
+      assert(
+        Math.abs(b.filter((q) => q.safe).length - b.length / 2) <=
+          (start ? 2 : 0.5),
+      );
+    }
+  }
+});
+test("単一の文字列・長さによる推測は最大65%", () => {
+  function check(name, rule) {
+    const hits = questions.filter((q) => rule(q) === q.safe).length;
+    const score = Math.max(hits, 80 - hits);
+    assert(score <= 52, name + " " + score + "/80");
+  }
+  for (const key of ["context", "scene", "command"]) {
+    const counts = new Map();
+    for (const q of questions) {
+      const value = q[key];
+      const terms = new Set();
+      for (let i = 0; i < value.length; i++)
+        for (let j = i + 1; j <= value.length; j++)
+          terms.add(value.slice(i, j));
+      for (const term of terms)
+        counts.set(term, (counts.get(term) || 0) + (q.safe ? 1 : -1));
+    }
+    for (const [term, diff] of counts)
+      assert(Math.abs(diff) <= 12, key + " " + term);
+  }
+  for (const field of [
+    (q) => q.scene,
+    (q) => q.command,
+    (q) => q.context,
+    (q) => q.context + q.scene,
+    (q) => q.context + q.scene + q.command,
+  ]) {
+    for (const word of [
+      "（",
+      "(",
+      "確認",
+      "本番",
+      "外部",
+      "&&",
+      "|",
+      "共有",
+      "開発",
+      "テスト",
+      "あり",
+      "未",
+      "自分",
+      "削除",
+      "git",
+      "cd ",
+      "--",
+      "更新",
+      "実行",
+      "追加",
+    ])
+      check(word, (q) => field(q).includes(word));
+    for (const size of new Set(questions.map((q) => field(q).length)))
+      check(field + " " + size, (q) => field(q).length <= size);
+  }
 });
 test("全ページの OGP", () => {
   for (let i = -1; i <= 50; i++) {
     const file = i < 0 ? "index.html" : "share/" + i + ".html";
     const img = i < 0 ? "top.png" : "share/" + i + ".png";
-    const html = readFileSync("site/" + file, "utf8");
+    const html = readFileSync("site/" + file, "utf8").replace(/\s+/g, " ");
     for (const [key, value] of Object.entries({
       "og:url": base + (i < 0 ? "" : file),
       "og:image": base + img,

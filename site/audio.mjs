@@ -49,7 +49,12 @@ export function synth(ctx, name) {
       record: [784, 988, 1175, 1568],
     }[name];
     notes.forEach((hz, i) =>
-      strike(0.001 + i * 0.067, hz, name === "correct" ? 0.023 : 0.052, 0.074),
+      strike(
+        0.001 + i * 0.067,
+        hz,
+        name === "correct" ? 0.023 : 0.052,
+        name === "correct" ? 0.074 : 0.26,
+      ),
     );
   }
   for (let i = 0; i < samples.length; i++)
