@@ -16,3 +16,7 @@ export const rank = (n) =>
     [5, 10, 20, 50].filter((x) => n >= x).length
   ];
 export const base = "https://ryokn.github.io/dont-just-approve/";
+
+export const guardMs = 150;
+export const remaining = (left, since, now) =>
+  Math.max(0, left - Math.max(0, now - since));

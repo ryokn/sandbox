@@ -20,7 +20,7 @@ test("制限時間と加点", () => {
 });
 test("出題データと一巡", () => {
   assert.equal(new Set(questions.map((q) => q.command)).size, 80);
-  assert.equal(new Set(questions.map(q => q.scene.trim())).size, 80);
+  assert.equal(new Set(questions.map((q) => q.scene.trim())).size, 80);
   for (const q of questions) {
     assert(q.reason.trim().length >= (q.safe ? 25 : 35), q.command);
     assert.equal(q.reason.split("。").length, q.safe ? 2 : 3, q.command);
@@ -57,4 +57,13 @@ test("全ページの OGP", () => {
     assert.equal(png.readUInt32BE(16), 1200);
     assert.equal(png.readUInt32BE(20), 630);
   }
+});
+
+import { guardMs, remaining } from "./site/core.mjs";
+test("入力保護中は制限時間を消費しない", () => {
+  assert.equal(guardMs, 150);
+  assert.equal(remaining(8000, 150, 90), 8000);
+  assert.equal(remaining(8000, 150, 150), 8000);
+  assert.equal(remaining(8000, 150, 250), 7900);
+  assert.equal(remaining(8000, 150, 8151), 0);
 });
