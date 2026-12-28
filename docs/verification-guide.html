@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sandbox 使い方・動作確認ガイド</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1f2330; --muted:#5d6475; --line:#e1e4ec; --accent:#3b6cf6; --ok:#1a7f4b; --ng:#b42318; --code:#0f172a; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Segoe UI",sans-serif; line-height:1.7; }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.2rem; margin: 0 0 12px; border-left: 4px solid var(--accent); padding-left: 10px; }
+  .lead, .note { color: var(--muted); font-size: .92rem; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 12px; margin: 18px 0; }
+  .cmd { margin: 12px 0 16px; }
+  .cmd-title { font-weight: 600; margin-bottom: 6px; }
+  .cmd-box { display:flex; align-items:stretch; gap:8px; }
+  pre { margin:0; background:var(--code); color:#e6edf7; padding:10px 12px; border-radius:8px; overflow-x:auto; font-size:.86rem; flex:1; white-space:pre-wrap; word-break:break-all; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  button { cursor:pointer; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:8px; padding:6px 12px; font-size:.88rem; white-space:nowrap; }
+  button.secondary { background:#fff; color:var(--accent); }
+  button:disabled { opacity:.6; cursor:default; }
+  .feedback { font-size:.82rem; color:var(--ok); margin-left:6px; visibility:hidden; }
+  .feedback.show { visibility:visible; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  label { display:block; font-size:.86rem; color:var(--muted); }
+  input[type=text], input[type=password], select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:8px; font-size:.92rem; background:#fff; }
+  .scenario { border:1px solid var(--line); border-radius:10px; padding:12px; margin:12px 0; }
+  .scenario-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .scenario-head .name { font-weight:600; flex:1; }
+  .method { font-family: ui-monospace, Menlo, monospace; font-size:.78rem; padding:2px 7px; border-radius:6px; background:#eef2ff; color:#2f4fc4; }
+  .expect { font-size:.82rem; color:var(--muted); }
+  .result { margin-top:10px; display:none; }
+  .result.show { display:block; }
+  .status { font-weight:600; }
+  .status.ok { color:var(--ok); }
+  .status.ng { color:var(--ng); }
+  .alert { background:#fff6e5; border:1px solid #f3d08a; border-radius:8px; padding:8px 10px; font-size:.88rem; margin-top:8px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .cmd-box { flex-direction:column; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>sandbox 使い方・動作確認ガイド</h1>
+  <p class="lead">起動・テスト・代表的な操作を、コピーボタンで確認するためのページです。最終更新: 2026-12-28</p>
+
+    <section id="setup">
+    <h2>1. セットアップと起動</h2>
+    <p class="note">Cardputer 向けには PlatformIO、micro:bit 向けには Python 3、Web のテストには Node.js 22 が必要です。コマンドはリポジトリの直下で実行します。</p>
+    <div class="cmd">
+      <div class="cmd-title">PlatformIO のインストール（Homebrew）</div>
+      <div class="cmd-box">
+        <pre><code>brew install platformio</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">micro:bit 用ツールのインストール</div>
+      <div class="cmd-box">
+        <pre><code>python3 -m venv microbit/.venv &amp;&amp; microbit/.venv/bin/pip install uflash</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">Web の試作を起動（http://localhost:8000）</div>
+      <div class="cmd-box">
+        <pre><code>python3 -m http.server -d dont-just-approve/site</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+  </section>
+  <section id="tests">
+    <h2>2. ビルドとテスト</h2>
+    <div class="cmd">
+      <div class="cmd-title">railroad-crossing のビルド</div>
+      <div class="cmd-box">
+        <pre><code>pio run -d railroad-crossing</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">servo のビルド</div>
+      <div class="cmd-box">
+        <pre><code>pio run -d servo</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">stopwatch のビルド</div>
+      <div class="cmd-box">
+        <pre><code>pio run -d stopwatch</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">cardputer-test のビルド</div>
+      <div class="cmd-box">
+        <pre><code>pio run -d cardputer-test</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">timer60.py を .hex に変換</div>
+      <div class="cmd-box">
+        <pre><code>microbit/.venv/bin/py2hex microbit/timer60.py</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">dont-just-approve のテスト</div>
+      <div class="cmd-box">
+        <pre><code>(cd dont-just-approve &amp;&amp; node --test tests.mjs)</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+  </section>
+  <section id="commands">
+    <h2>3. 実機への書き込み</h2>
+    <p class="note">書き込むと本体のプログラムが置き換わります。<code>platformio.ini</code> のポートは作者の環境のものなので、<code>pio device list</code> で確かめて指定してください。</p>
+    <div class="cmd">
+      <div class="cmd-title">接続中のポートを確認</div>
+      <div class="cmd-box">
+        <pre><code>pio device list</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">踏切を書き込む（PORT は確認したポート）</div>
+      <div class="cmd-box">
+        <pre><code>pio run -d railroad-crossing -t upload --upload-port &quot;$PORT&quot;</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+    <div class="cmd">
+      <div class="cmd-title">micro:bit に書き込む</div>
+      <div class="cmd-box">
+        <pre><code>microbit/.venv/bin/uflash microbit/timer60.py</code></pre>
+        <button type="button" class="copy-btn">コピー</button><span class="feedback" aria-live="polite">コピーしました</span>
+      </div>
+    </div>
+  </section>
+  <section id="checks">
+    <h2>4. 実機での確認</h2>
+    <p class="note">サーボの配線（servo / railroad-crossing）: EXT ヘッダー 4 番 GND → 茶、6 番 5VOUT → 赤、5 番 G6 → 橙</p>
+    <ul>
+      <li>railroad-crossing: Space で警報が鳴り、遮断機が下り、列車の通過後に上がる。Del で緊急停止、C で角度調整、R で回転方向の反転。</li>
+      <li>servo: 「,」「/」で 5° ずつ、「;」「.」で 1° ずつ動く。1 / 2 / 3 で 0° / 90° / 180°、Space で往復。</li>
+      <li>stopwatch: Space で開始・停止、L でラップ、停止中に Del でリセット。</li>
+      <li>cardputer-test: 打った文字が表示され、Del で 1 文字削除、Enter で消去。</li>
+      <li>microbit: A で開始・一時停止・再開、B でリセット。60 秒でチェックマークが点滅。</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- コピーボタン ----
+  function showFeedback(btn, text) {
+    var fb = btn.parentNode.querySelector(".feedback");
+    if (!fb) return;
+    fb.textContent = text;
+    fb.classList.add("show");
+    setTimeout(function () { fb.classList.remove("show"); }, 1600);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  document.querySelectorAll(".copy-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var code = btn.parentNode.querySelector("code");
+      var text = code ? code.textContent : "";
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          function () { showFeedback(btn, "コピーしました"); },
+          function () { showFeedback(btn, fallbackCopy(text) ? "コピーしました" : "コピーできませんでした"); }
+        );
+      } else {
+        showFeedback(btn, fallbackCopy(text) ? "コピーしました" : "コピーできませんでした");
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

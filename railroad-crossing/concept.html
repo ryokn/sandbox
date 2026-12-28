@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>踏切プロトタイプ構想</title>
+<meta name="claude:search" content="Cardputer ADV とサーボモーター SG90 で模型の踏切を作るための構想ページ。動く踏切のイラストで、警報から遮断機の下降、列車の通過、上昇までの流れを試せる。状態遷移、配線、操作キー、ソフトの構成、開発の段階と注意点をまとめた設計メモ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#151515,#f1f1f1);--sub:light-dark(#4a4a4a,#b9b9b9);--line:light-dark(#e2e2e2,#2c2c2c);--card:light-dark(#f6f6f4,#1b1b1b);--yel:#f7c600;--blk:#141414;--red:#e60012}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.15;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900;color:var(--blk)}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:18px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:var(--card);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.hero{background:var(--yel);color:var(--blk)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{font-size:17px;color:#2a2200}
+.lead{font-size:19px!important;font-weight:500;color:var(--blk)!important;margin-top:16px}
+.stripe{height:18px;background:repeating-linear-gradient(-45deg,var(--blk) 0 22px,var(--yel) 22px 44px)}
+.stage{background:#fff8d6;border:3px solid var(--blk);border-radius:14px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px;background:var(--blk);color:#fff}
+button{font:700 16px "Noto Sans JP",sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#st{font-weight:700;font-size:15px}
+.todo{margin-top:18px;padding:14px 16px;background:var(--blk);color:#fff;border-radius:10px}
+.todo b{color:var(--yel)}
+.nav{display:flex;gap:18px;overflow-x:auto;padding-block:12px;border-bottom:1px solid var(--line);font-size:15px}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:500}
+.nav a:hover{color:var(--red)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.flow li{background:var(--card);border-radius:10px;padding:14px;border-top:6px solid var(--line);transition:border-color .2s,background .2s}
+.flow li.on{border-top-color:var(--red);background:light-dark(#fff0f1,#2a1416)}
+.flow b{display:block;font-size:17px}
+.flow small{display:block;color:var(--sub);font-size:14px;line-height:1.5;margin-top:4px}
+.flow .k{font:600 13px ui-monospace,Menlo,monospace;color:var(--red)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border-radius:12px;padding:18px}
+.card p{color:var(--sub);font-size:15px;margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--card)}
+.scroll{overflow-x:auto}
+.pin{display:inline-block;min-width:2.2em;text-align:center;font-weight:700;border-radius:6px;padding:0 6px;background:var(--yel);color:var(--blk)}
+.pin.r{background:var(--red);color:#fff}.pin.g{background:#555;color:#fff}
+.phase{display:grid;gap:10px}
+.ph{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.ph .tag{font-weight:900;font-size:15px;padding:4px 10px;border-radius:999px;text-align:center;background:var(--card)}
+.ph.now .tag{background:var(--red);color:#fff}
+.ph p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.dark{background:var(--blk);color:#f1f1f1}
+.dark .card{background:#222;color:#f1f1f1}.dark .card p{color:#c9c9c9}
+.dark h2{color:var(--yel)}
+.note{font-size:13px;color:var(--sub)}
+@media(max-width:860px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}.ph{grid-template-columns:minmax(0,1fr)}.ph .tag{justify-self:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>模型の踏切を<br>Cardputer で</h1>
+      <p class="lead">Cardputer ADV と SG90 サーボで、警報音・警報灯・遮断機を連動させる。列車が近づくと鳴り始め、遮断機がゆっくり下り、通過後に上がる。</p>
+      <p>今あるサーボ操作プログラム（G6 で動作確認済み）をそのまま土台にできる。最初の版は本体だけで完結させ、LED やセンサーは後から足す。</p>
+      <div class="todo"><b>次にやること：</b>フェーズ 1（画面・音・サーボの連動）を作り、遮断機の上下角度を実物に合わせて決める。</div>
+    </div>
+    <div class="stage">
+      <svg id="scene" viewBox="0 0 400 290" role="img" aria-label="踏切のイラスト。警報灯、踏切警標、遮断機、線路と列車">
+        <defs>
+          <pattern id="bar" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#f7c600"/><rect x="12" width="12" height="12" fill="#141414"/></pattern>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient>
+        </defs>
+        <rect width="400" height="290" fill="url(#sky)"/>
+        <path d="M0 200 Q120 170 240 190 T400 180 V290 H0Z" fill="#cfe7b8"/>
+        <rect y="232" width="400" height="58" fill="#8e8a84"/>
+        <rect y="244" width="400" height="4" fill="#5b5752"/><rect y="270" width="400" height="4" fill="#5b5752"/>
+        <g id="train" transform="translate(-260 0)">
+          <rect x="0" y="196" width="230" height="56" rx="10" fill="#f2f2ee"/>
+          <rect x="0" y="236" width="230" height="8" fill="#1e7a3c"/>
+          <rect x="0" y="216" width="230" height="5" fill="#1e7a3c"/>
+          <g fill="#2b3a48"><rect x="18" y="203" width="28" height="12" rx="2"/><rect x="58" y="203" width="28" height="12" rx="2"/><rect x="98" y="203" width="28" height="12" rx="2"/><rect x="138" y="203" width="28" height="12" rx="2"/><rect x="190" y="203" width="30" height="16" rx="3"/></g>
+          <g fill="#333"><circle cx="40" cy="254" r="7"/><circle cx="64" cy="254" r="7"/><circle cx="166" cy="254" r="7"/><circle cx="190" cy="254" r="7"/></g>
+        </g>
+        <rect x="92" y="40" width="12" height="208" fill="#e8e8e8"/><rect x="100" y="40" width="4" height="208" fill="#bdbdbd"/>
+        <g transform="translate(98 46)"><rect x="-44" y="-7" width="88" height="14" fill="url(#bar)" transform="rotate(28)"/><rect x="-44" y="-7" width="88" height="14" fill="url(#bar)" transform="rotate(-28)"/></g>
+        <rect x="58" y="92" width="80" height="12" rx="3" fill="#141414"/>
+        <circle cx="68" cy="112" r="18" fill="#141414"/><circle cx="128" cy="112" r="18" fill="#141414"/>
+        <circle id="L1" cx="68" cy="112" r="12" fill="#5a1015"/><circle id="L2" cx="128" cy="112" r="12" fill="#5a1015"/>
+        <g id="arrow" opacity=".25"><rect x="80" y="136" width="36" height="16" rx="3" fill="#141414"/><path d="M90 144 h14 m-5 -5 l5 5 -5 5" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+        <rect x="84" y="196" width="34" height="34" rx="4" fill="#141414"/>
+        <g id="arm" style="transform-origin:110px 206px;transform:rotate(-78deg);transition:transform 2s ease-in-out">
+          <rect x="106" y="202" width="270" height="9" rx="3" fill="url(#bar)"/>
+          <rect x="106" y="202" width="270" height="9" rx="3" fill="none" stroke="#141414" stroke-width="1"/>
+        </g>
+        <circle cx="110" cy="206" r="5" fill="#f7c600"/>
+      </svg>
+      <div class="ctrl">
+        <button id="go" type="button">列車を接近させる</button>
+        <span id="st">待機中</span>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="stripe" aria-hidden="true"></div>
+
+<nav class="band nav" style="padding-block:12px" aria-label="目次">
+  <a href="#flow">動きの流れ</a><a href="#hw">配線</a><a href="#keys">操作</a><a href="#sw">ソフト構成</a><a href="#steps">開発の段階</a><a href="#risk">注意点</a>
+</nav>
+
+<section class="band" id="flow">
+  <div class="wrap">
+    <h2>動きは 5 つの状態を順に回る</h2>
+    <p>実物の踏切と同じく、警報が先に鳴り始め、少し遅れて遮断機が下りる。プログラムはこの状態を 1 つの変数で持ち、時間とキー入力で次へ進める（上のイラストで試せる）。</p>
+    <ol class="flow" id="states"></ol>
+  </div>
+</section>
+
+<section class="band" id="hw" style="padding-top:0">
+  <div class="wrap grid2">
+    <div>
+      <h2>配線はサーボ 3 本から始める</h2>
+      <p>拡張ヘッダー（2.54mm 14 ピン）にジャンパーワイヤーでつなぐ。サーボは今の配線のまま使える。LED とセンサーは後のフェーズで、空いている G4・G5・G13・G15 に足す。</p>
+      <p class="note">ピン番号は M5Stack 公式資料（K132-Adv）による。G8・G9（I2C）と G14・G39・G40（SD カード）は本体で使っているので避ける。</p>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>部品</th><th>Cardputer 側</th><th>部品側</th><th>時期</th></tr></thead>
+        <tbody id="wires"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="keys">
+  <div class="wrap">
+    <h2>本体のキーで操作する</h2>
+    <div class="grid3" id="keylist"></div>
+  </div>
+</section>
+
+<section class="band" id="sw">
+  <div class="wrap">
+    <h2>処理は止めずに並べて動かす</h2>
+    <p><code>delay()</code> で待つと、サーボを動かしている間は音も点滅も止まってしまう。そこで <code>millis()</code> で時刻を見て、毎回のループで少しずつ進める作りにする。</p>
+    <div class="grid3" id="mods" style="margin-top:18px"></div>
+  </div>
+</section>
+
+<section class="band" id="steps" style="padding-top:0">
+  <div class="wrap">
+    <h2>本体だけの版から始め、4 段階で広げる</h2>
+    <div class="phase" id="phases"></div>
+  </div>
+</section>
+
+<section class="band" id="risk" style="background:var(--card)">
+  <div class="wrap">
+    <h2>決めておくこと・気をつけること</h2>
+    <div class="grid2" id="risks"></div>
+  </div>
+</section>
+
+<div class="stripe" aria-hidden="true"></div>
+
+<script>
+{
+const states=[
+  {k:'IDLE',n:'待機',d:'警報灯は消灯、遮断機は上（90°）。'},
+  {k:'WARNING',n:'警報開始',d:'カンカン音と交互点滅。方向指示を表示。約 3 秒。'},
+  {k:'LOWERING',n:'遮断機下降',d:'1° ずつゆっくり 0° まで。約 2 秒。'},
+  {k:'CLOSED',n:'列車通過',d:'下りたまま警報継続。画面に列車が通る。'},
+  {k:'RAISING',n:'遮断機上昇',d:'90° まで戻し、上がりきったら警報停止。'}
+];
+const wires=[
+  ['サーボ SG90','5 番 G6','橙（信号）','いま'],
+  ['サーボ SG90','6 番 5VOUT','赤（電源）','いま'],
+  ['サーボ SG90','4 番 GND','茶（GND）','いま'],
+  ['警報灯 LED（左）','3 番 G4','抵抗 330Ω 経由で LED','フェーズ 2'],
+  ['警報灯 LED（右）','13 番 G5','抵抗 330Ω 経由で LED','フェーズ 2'],
+  ['列車センサー','12 番 G13 / 14 番 G15','反射型赤外線やリードスイッチ','フェーズ 3']
+];
+const keys=[
+  ['Space','列車を接近させる（警報開始）。'],
+  ['1 / 2','列車の方向を左行き / 右行きに切り替え、方向指示器に出す。'],
+  ['A','自動モード。一定の間隔で列車が来る。'],
+  ['Del','緊急停止。警報を止めて遮断機を上げ、待機に戻す。'],
+  [', /','調整モードで遮断機の角度を 1° ずつ動かす。'],
+  ['Enter','調整した上下の角度を保存する。']
+];
+const mods=[
+  ['状態管理','5 つの状態と、その状態に入った時刻を持つ。経過時間で次の状態へ移る。'],
+  ['サーボ','目標の角度に向けて 20ms ごとに 1° ずつ動かす。上下の角度と回転の向き（SERVO_REVERSE）は設定で変える。'],
+  ['警報音','スピーカーで約 0.5 秒ごとに短い音を鳴らす。音の高さと音量は試しながら決める。'],
+  ['警報灯','画面に赤い丸を 2 つ描き、0.5 秒ごとに交互に点ける。フェーズ 2 で外付け LED も同時に点滅。'],
+  ['画面','警報灯・方向指示器・遮断機の角度・列車の動きを描く。いまのストップウォッチと同じく裏で描いてから表示。'],
+  ['設定の保存','調整した角度などを本体のメモリ（Preferences）に保存し、次の起動でも使う。']
+];
+const phases=[
+  ['フェーズ 1','本体だけで完結','画面の警報灯・警報音・サーボを連動させる。キーで列車を呼ぶ。いまの配線のまま作れる。',1],
+  ['フェーズ 2','外付けの警報灯','赤い LED を 2 個つなぎ、画面と同じリズムで交互に点滅させる。',0],
+  ['フェーズ 3','列車を自動で検知','線路の手前と奥にセンサーを置き、列車が来たら警報、離れたら解除する。',0],
+  ['フェーズ 4','2 台で連携','もう 1 台の Cardputer を駅や反対側の踏切にして、ESP-NOW で列車の接近を知らせ合う。',0]
+];
+const risks=[
+  ['SG90 は速すぎる','そのまま角度を指定すると一瞬で動く。実物らしく見せるには 1° ずつ動かして約 2 秒かける。'],
+  ['上下の角度は実物で決める','遮断棒の長さや取り付け方で、ちょうど水平・垂直になる角度が変わる。調整モードで決めて保存する。'],
+  ['遮断棒は軽く','SG90 の力は小さい。棒はプラ板や竹ひごなどの軽い素材にし、長すぎないようにする。'],
+  ['電源','サーボが動き出す瞬間に電流が増える。本体がリセットするなら、サーボだけ外部の 5V から給電し GND を共通にする。'],
+  ['書き込みは SD 経由','いまは Launcher を使っているので、USB から直接書き込まず、SD カードの .bin を入れ替えて更新する。'],
+  ['音量','カンカン音は繰り返すとうるさく感じやすい。音量を変えるキーか設定を用意しておく。']
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('states').innerHTML=states.map((s,i)=>`<li data-i="${i}"><span class="k">${s.k}</span><b>${esc(s.n)}</b><small>${esc(s.d)}</small></li>`).join('');
+const pinCls=t=>t.includes('GND')?'g':t.includes('5V')?'r':'';
+$('wires').innerHTML=wires.map(w=>`<tr><td>${esc(w[0])}</td><td><span class="pin ${pinCls(w[1])}">${esc(w[1])}</span></td><td>${esc(w[2])}</td><td>${esc(w[3])}</td></tr>`).join('');
+$('keylist').innerHTML=keys.map(k=>`<div class="card"><h3><code style="background:#f7c600;color:#141414">${esc(k[0])}</code></h3><p>${esc(k[1])}</p></div>`).join('');
+$('mods').innerHTML=mods.map(m=>`<div class="card"><h3>${esc(m[0])}</h3><p>${esc(m[1])}</p></div>`).join('');
+$('phases').innerHTML=phases.map(p=>`<div class="ph${p[3]?' now':''}"><span class="tag">${esc(p[0])}</span><div><h3>${esc(p[1])}</h3><p>${esc(p[2])}</p></div></div>`).join('');
+$('risks').innerHTML=risks.map(r=>`<div><h3>${esc(r[0])}</h3><p style="color:var(--sub);font-size:15px">${esc(r[1])}</p></div>`).join('');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const arm=$('arm'),train=$('train'),L1=$('L1'),L2=$('L2'),arrow=$('arrow'),go=$('go'),st=$('st');
+const items=[...document.querySelectorAll('#states li')];
+let blink=null,timers=[];
+const mark=i=>{items.forEach((li,j)=>li.classList.toggle('on',j===i));st.textContent=states[i].n+(i===0?'中':'');};
+const lamps=on=>{
+  clearInterval(blink);let t=0;
+  if(!on){L1.setAttribute('fill','#5a1015');L2.setAttribute('fill','#5a1015');arrow.setAttribute('opacity','.25');return;}
+  arrow.setAttribute('opacity','1');
+  const f=()=>{t^=1;L1.setAttribute('fill',t?'#ff2a2a':'#5a1015');L2.setAttribute('fill',t?'#5a1015':'#ff2a2a');};
+  f();blink=setInterval(f,500);
+};
+const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
+const moveTrain=(x,ms)=>{train.style.transition=reduce?'none':`transform ${ms}ms linear`;train.setAttribute('transform',`translate(${x} 0)`);train.style.transform=`translate(${x}px,0)`;};
+train.style.transform='translate(-260px,0)';train.removeAttribute('transform');
+const run=()=>{
+  go.disabled=true;timers.forEach(clearTimeout);timers=[];
+  mark(1);lamps(true);
+  at(1800,()=>{mark(2);arm.style.transform='rotate(0deg)';});
+  at(3900,()=>{mark(3);moveTrain(420,2600);});
+  at(6700,()=>{mark(4);arm.style.transform='rotate(-78deg)';});
+  at(8800,()=>{lamps(false);mark(0);train.style.transition='none';train.style.transform='translate(-260px,0)';go.disabled=false;});
+};
+mark(0);
+go.addEventListener('click',run);
+}
+</script>
+</body>
+</html>
